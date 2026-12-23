@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Doremon LM RSS — Cheap RSS Redeem</title>
+  <link rel="icon" href="/logo.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'], serif: ['Playfair Display', 'serif'] },
+          colors: {
+            navy: { 800: '#132445', 850: '#0f1d38', 900: '#0a162e', 950: '#050d1e' },
+            dora: { 300: '#7dd3fc', 400: '#38bdf8', 500: '#0ea5e9', 600: '#0284c7' },
+            gold: { 300: '#fde047', 400: '#facc15', 500: '#eab308' }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { background: radial-gradient(circle at top, #0f2042 0%, #050d1e 65%); min-height: 100vh; }
+    .portal-glow { box-shadow: 0 0 28px rgba(34, 211, 238, 0.16); }
+  </style>
+</head>
+<body class="text-slate-100 font-sans antialiased py-6 px-3 sm:px-6">
+  <div class="max-w-xl mx-auto space-y-5">
+    <!-- Top Brand Header -->
+    <div class="rounded-2xl border border-dora-400/40 bg-navy-900/90 backdrop-blur px-5 py-4 flex items-center justify-between gap-3 portal-glow">
+      <div class="flex items-center gap-3 min-w-0">
+        <img src="/logo.jpg" alt="Doremon LM RSS" class="w-11 h-11 rounded-xl object-cover border border-dora-400/40 shrink-0" />
+        <div class="min-w-0">
+          <h1 class="font-serif font-bold text-xl sm:text-2xl text-white leading-tight truncate">Doremon LM RSS</h1>
+          <p class="text-[11px] font-semibold text-dora-300 truncate">Slow Delivery Voucher Redemption</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <span class="hidden sm:inline-block px-3 py-1.5 rounded-lg text-xs font-extrabold bg-dora-500 text-navy-950">Cheap RSS Redeem</span>
+        <a href="https://doremon-lm-store.com" class="px-3 py-1.5 rounded-lg border border-white/15 bg-navy-950 hover:bg-navy-800 text-xs font-bold text-slate-200 transition">
+          &larr; Store
+        </a>
+      </div>
+    </div>
+
+    <!-- 3-Tab Switcher -->
+    <div class="p-1.5 rounded-xl border border-white/10 bg-navy-900/90 grid grid-cols-3 gap-1.5">
+      <button type="button" data-tab="redeem" class="tab-btn py-2.5 px-2 rounded-lg text-xs font-extrabold transition bg-dora-500 text-navy-950 shadow-lg shadow-dora-500/25">Redeem Voucher</button>
+      <button type="button" data-tab="order" class="tab-btn py-2.5 px-2 rounded-lg text-xs font-bold text-slate-300 hover:bg-navy-850 transition">Check Order Status</button>
+      <button type="button" data-tab="voucher" class="tab-btn py-2.5 px-2 rounded-lg text-xs font-bold text-slate-300 hover:bg-navy-850 transition">Check Voucher Status</button>
+    </div>
+
+    <!-- TAB 1: REDEEM VOUCHER -->
+    <div id="tabRedeem" class="space-y-5">
+      <!-- Coordinate Rules Card -->
+      <div class="rounded-2xl border border-dora-400/40 bg-navy-900/90 p-5 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="font-bold text-base text-dora-300">Coordinate Rules</h2>
+          <span class="px-2.5 py-0.5 rounded-full border border-dora-400/40 text-[10px] font-extrabold uppercase tracking-wider text-dora-300">READ BEFORE FILLING</span>
+        </div>
+        <div class="rounded-xl border border-white/10 bg-navy-950/80 px-3.5 py-3 flex items-center gap-3 text-xs sm:text-sm">
+          <span class="w-6 h-6 rounded-md bg-dora-400 text-navy-950 font-extrabold text-xs flex items-center justify-center shrink-0">1</span>
+          <span>Join open guild without might restriction + free space over 20.</span>
+        </div>
+        <div class="rounded-xl border border-white/10 bg-navy-950/80 px-3.5 py-3 flex items-center gap-3 text-xs sm:text-sm">
+          <span class="w-6 h-6 rounded-md bg-dora-400 text-navy-950 font-extrabold text-xs flex items-center justify-center shrink-0">2</span>
+          <span>Random relocate on kingdom.</span>
+        </div>
+        <div class="rounded-xl border border-white/10 bg-navy-950/80 px-3.5 py-3 flex items-start gap-3 text-xs sm:text-sm">
+          <span class="w-6 h-6 rounded-md bg-dora-400 text-navy-950 font-extrabold text-xs flex items-center justify-center shrink-0 mt-0.5">3</span>
+          <div>
+            <div>Coordinate format:</div>
+            <div class="mt-1.5 inline-block px-2.5 py-1 rounded-md border border-dora-400/40 bg-navy-900 font-mono text-xs text-dora-300">
+              [RaU]xD Doremon K:704 X:156 Y:358
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Redeem Form Card -->
+      <div class="rounded-2xl border border-dora-400/40 bg-navy-900/90 p-5 space-y-4">
+        <div class="flex items-center gap-2">
+          <span class="w-1 h-5 rounded-full bg-dora-400 inline-block"></span>
+          <h2 class="font-bold text-lg text-dora-300">Redeem Voucher</h2>
+        </div>
+
+        <div class="flex gap-2">
+          <input id="autoBox" type="text" placeholder="[RaU]xD Doremon K:704 X:156 Y:358"
+            class="flex-1 px-3.5 py-2.5 rounded-lg border border-white/15 bg-navy-950 text-xs sm:text-sm font-mono text-white focus:outline-none focus:border-dora-400" />
+          <button id="autoBtn" type="button"
+            class="px-4 py-2.5 rounded-lg border border-dora-400/40 bg-navy-950 hover:bg-navy-800 text-xs font-extrabold text-dora-300 transition shrink-0">
+            Auto
+          </button>
+        </div>
+
+        <form id="redeemForm" class="space-y-3.5">
+          <div>
+            <label for="codeInput" class="block text-[11px] font-bold uppercase tracking-wider text-dora-300 mb-1">VOUCHER CODE</label>
+            <input id="codeInput" type="text" required placeholder="LM-XXXX-XXXX"
+              class="w-full px-3.5 py-2.5 rounded-lg border border-white/15 bg-navy-950 text-sm font-mono text-white focus:outline-none focus:border-dora-400" />
+          </div>
+          
+            <div class="grid sm:grid-cols-2 gap-3">
+              <div>
+                <label for="playerInput" class="block text-[11px] font-bold uppercase tracking-wider text-dora-300 mb-1">PLAYER NAME</label>
+                <input id="playerInput" type="text" required placeholder="Exact in-game name"
+                  class="w-full px-3.5 py-2.5 rounded-lg border border-white/15 bg-navy-950 text-sm text-white focus:outline-none focus:border-dora-400" />
+              </div>
+              <div>
+                <label for="guildInput" class="block text-[11px] font-bold uppercase tracking-wider text-dora-300 mb-1">GUILD TAG (OPTIONAL)</label>
+                <input id="guildInput" type="text" placeholder="e.g. RaU"
+                  class="w-full px-3.5 py-2.5 rounded-lg border border-white/15 bg-navy-950 text-sm text-white focus:outline-none focus:border-dora-400" />
+              </div>
+            </div>
+          <div class="grid grid-cols-3 gap-2.5">
+            <div>
+              <label for="kingdomInput" class="block text-[11px] font-bold uppercase tracking-wider text-dora-300 mb-1">KINGDOM</label>
+              <input id="kingdomInput" type="number" min="1" required placeholder="704"
+                class="w-full px-3.5 py-2.5 rounded-lg border border-white/15 bg-navy-950 text-sm font-mono text-white focus:outline-none focus:border-dora-400" />
+            </div>
+            <div>
+              <label for="xInput" class="block text-[11px] font-bold uppercase tracking-wider text-dora-300 mb-1">X</label>
+              <input id="xInput" type="number" min="0" required placeholder="156"
+                class="w-full px-3.5 py-2.5 rounded-lg border border-white/15 bg-navy-950 text-sm font-mono text-white focus:outline-none focus:border-dora-400" />
+            </div>
+            <div>
+              <label for="yInput" class="block text-[11px] font-bold uppercase tracking-wider text-dora-300 mb-1">Y</label>
+              <input id="yInput" type="number" min="0" required placeholder="358"
+                class="w-full px-3.5 py-2.5 rounded-lg border border-white/15 bg-navy-950 text-sm font-mono text-white focus:outline-none focus:border-dora-400" />
+            </div>
+          </div>
+
+          <div class="rounded-lg border border-dora-400/40 bg-navy-950/80 px-3.5 py-2.5 text-xs font-medium text-dora-300">
+            Please recheck your coordinates again before confirming the order.
+          </div>
+
+          <button id="redeemSubmitBtn" type="submit" class="w-full py-3 rounded-xl font-extrabold text-sm transition bg-dora-500 hover:bg-dora-400 text-navy-950 shadow-lg shadow-dora-500/20">
+            Redeem Voucher
+          </button>
+
+          <div id="redeemStatus" class="rounded-xl border border-white/10 bg-navy-950/90 px-4 py-3 text-xs text-slate-300">
+            Ready.
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- TAB 2: CHECK ORDER STATUS -->
+    <div id="tabOrder" class="hidden rounded-2xl border border-dora-400/40 bg-navy-900/90 p-5 space-y-4">
+      <div class="flex items-center gap-2">
+        <span class="w-1 h-5 rounded-full bg-dora-400 inline-block"></span>
+        <h2 class="font-bold text-lg text-dora-300">Check Order Status</h2>
+      </div>
+      <form id="orderForm" class="space-y-3.5">
+        <div>
+          <label for="orderInput" class="block text-[11px] font-bold uppercase tracking-wider text-dora-300 mb-1">ORDER ID / CODE</label>
+          <input id="orderInput" type="text" required placeholder="Enter Order ID"
+            class="w-full px-3.5 py-2.5 rounded-lg border border-white/15 bg-navy-950 text-sm font-mono text-white focus:outline-none focus:border-dora-400" />
+        </div>
+        <button type="submit" class="w-full py-3 rounded-xl font-extrabold text-sm transition bg-dora-500 hover:bg-dora-400 text-navy-950 shadow-lg shadow-dora-500/20">Check Order</button>
+        <div id="orderStatus" class="rounded-xl border border-white/10 bg-navy-950/90 px-4 py-3 text-xs text-slate-300">
+          Enter an order ID to check.
+        </div>
+      </form>
+    </div>
+
+    <!-- TAB 3: CHECK VOUCHER STATUS -->
+    <div id="tabVoucher" class="hidden rounded-2xl border border-dora-400/40 bg-navy-900/90 p-5 space-y-4">
+      <div class="flex items-center gap-2">
+        <span class="w-1 h-5 rounded-full bg-dora-400 inline-block"></span>
+        <h2 class="font-bold text-lg text-dora-300">Check Voucher Status</h2>
+      </div>
+      <form id="voucherForm" class="space-y-3.5">
+        <div>
+          <label for="voucherInput" class="block text-[11px] font-bold uppercase tracking-wider text-dora-300 mb-1">VOUCHER CODE</label>
+          <input id="voucherInput" type="text" required placeholder="LM-XXXX-XXXX"
+            class="w-full px-3.5 py-2.5 rounded-lg border border-white/15 bg-navy-950 text-sm font-mono text-white focus:outline-none focus:border-dora-400" />
+        </div>
+        <button type="submit" class="w-full py-3 rounded-xl font-extrabold text-sm transition bg-dora-500 hover:bg-dora-400 text-navy-950 shadow-lg shadow-dora-500/20">Check Voucher</button>
+        <div id="voucherStatus" class="rounded-xl border border-white/10 bg-navy-950/90 px-4 py-3 text-xs text-slate-300">
+          Enter a voucher code to check.
+        </div>
+      </form>
+    </div>
+
+    <div class="text-center text-xs text-slate-400 pt-1">Powered by Doremon LM RSS</div>
+  </div>
+
+  <!-- Confirmation Modal -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+    <div class="w-full max-w-md rounded-2xl border-2 border-dora-400/40 bg-navy-900 p-6 space-y-4 shadow-2xl">
+      <div>
+        <div class="text-[10px] font-bold uppercase tracking-[0.2em] text-dora-300">CONFIRM REDEMPTION</div>
+        <h3 class="font-serif font-bold text-2xl text-white mt-0.5">Double-Check Coordinates</h3>
+      </div>
+      <div id="confirmDetails" class="rounded-xl border border-white/10 bg-navy-950 p-4 text-xs sm:text-sm space-y-1.5"></div>
+      <p class="text-xs text-amber-300">Please recheck your coordinates again before confirming. Redeemed orders cannot be cancelled.</p>
+      <div class="grid grid-cols-2 gap-2.5">
+        <button id="cancelConfirmBtn" type="button" class="py-2.5 rounded-lg border border-white/20 text-xs font-bold text-slate-200 hover:bg-white/10">Go Back</button>
+        <button id="finalConfirmBtn" type="button" class="py-2.5 rounded-lg text-xs font-extrabold bg-dora-500 hover:bg-dora-400 text-navy-950 shadow-lg shadow-dora-500/20">Confirm &amp; Redeem</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Supplier Website Offline Modal -->
+  <div id="offlineModal" class="fixed inset-0 z-[60] hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+    <div class="w-full max-w-md rounded-2xl border-2 border-amber-400/70 bg-navy-900 p-6 text-center space-y-4 shadow-2xl">
+      <div class="w-12 h-12 mx-auto rounded-full bg-amber-400/15 border border-amber-400/40 text-amber-300 flex items-center justify-center">
+        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+          <line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line>
+        </svg>
+      </div>
+      <div>
+        <div class="text-[10px] font-bold uppercase tracking-[0.2em] text-amber-300">SERVER MAINTENANCE</div>
+        <h3 class="font-serif font-bold text-2xl text-white mt-0.5">Supplier Website Offline</h3>
+      </div>
+      <p class="text-sm text-slate-300 leading-relaxed">
+        The supplier website is currently offline or under maintenance. Please contact Doremon directly on WhatsApp or Telegram.
+      </p>
+      <div class="space-y-2.5">
+        <a href="https://wa.me/917586886693?text=Hi%20Doremon!%20The%20Resources%20supplier%20website%20is%20offline.%20Please%20help." target="_blank" rel="noopener"
+          class="w-full py-3 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm flex items-center justify-center gap-2 transition">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.52 3.48A11.82 11.82 0 0 0 12.06 0C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.15 1.59 5.95L0 24l6.33-1.66a11.86 11.86 0 0 0 5.73 1.46h.01c6.55 0 11.89-5.34 11.89-11.9 0-3.18-1.24-6.17-3.44-8.42zm-8.46 18.31h-.01a9.88 9.88 0 0 1-5.04-1.38l-.36-.21-3.76.99 1-3.66-.23-.38a9.84 9.84 0 0 1-1.51-5.25c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.13 1.03 7 2.9a9.82 9.82 0 0 1 2.89 7c0 5.45-4.44 9.88-9.88 9.88zm5.42-7.41c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.48-1.76-1.66-2.06-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.22 3.08.15.2 2.1 3.21 5.08 4.5.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35z"/></svg><span>Contact Doremon on WhatsApp</span>
+        </a>
+        <a href="https://t.me/doremon_LM" target="_blank" rel="noopener"
+          class="w-full py-3 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-bold text-sm flex items-center justify-center gap-2 transition">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg><span>Contact Doremon on Telegram</span>
+        </a>
+        <button id="closeOfflineBtn" type="button" class="w-full py-2 text-xs font-semibold text-slate-400 hover:text-white">Dismiss</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const IS_CHEAP = true;
+    const ACTIVE_TAB_CLS = 'bg-dora-500 text-navy-950 shadow-lg shadow-dora-500/25';
+    let pendingPayload = null;
+
+    function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+    function showStatus(id, ok, title, obj) {
+      const el = document.getElementById(id);
+      el.className = `rounded-xl border px-4 py-3 text-xs space-y-1 ${ok ? 'border-emerald-500/50 bg-emerald-500/10 text-emerald-200' : 'border-red-500/50 bg-red-500/10 text-red-200'}`;
+      const rows = Object.entries(obj || {}).filter(([,v]) => v !== null && v !== undefined && v !== '').map(([k,v]) =>
+        `<div><span class="font-bold opacity-80">${esc(k)}:</span> <span class="font-mono break-all">${esc(typeof v === 'object' ? JSON.stringify(v) : v)}</span></div>`
+      ).join('');
+      el.innerHTML = `<div class="font-extrabold">${esc(title)}</div>${rows}`;
+    }
+
+    function showOffline() {
+      const m = document.getElementById('offlineModal'); m.classList.remove('hidden'); m.classList.add('flex');
+    }
+
+    async function apiCall(url, opts = {}) {
+      const ctrl = new AbortController();
+      const t = setTimeout(() => ctrl.abort(), 55000);
+      try {
+        const res = await fetch(url, { ...opts, signal: ctrl.signal });
+        let data = null; try { data = await res.json(); } catch { data = null; }
+        if (res.status === 502 || res.status === 503 || res.status === 504 || (data && data.supplierOffline)) {
+          showOffline(); return { offline: true, ok: false, data };
+        }
+        return { offline: false, ok: res.ok, data: data || {} };
+      } catch {
+        showOffline(); return { offline: true, ok: false, data: null };
+      } finally { clearTimeout(t); }
+    }
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const tab = btn.getAttribute('data-tab');
+        document.querySelectorAll('.tab-btn').forEach(b => {
+          const active = b.getAttribute('data-tab') === tab;
+          b.className = active ? `tab-btn py-2.5 px-2 rounded-lg text-xs font-extrabold transition ${ACTIVE_TAB_CLS}` : 'tab-btn py-2.5 px-2 rounded-lg text-xs font-bold text-slate-300 hover:bg-navy-850 transition';
+        });
+        document.getElementById('tabRedeem').classList.toggle('hidden', tab !== 'redeem');
+        document.getElementById('tabOrder').classList.toggle('hidden', tab !== 'order');
+        document.getElementById('tabVoucher').classList.toggle('hidden', tab !== 'voucher');
+      });
+    });
+
+    document.getElementById('autoBtn').addEventListener('click', () => {
+      const raw = document.getElementById('autoBox').value.trim();
+      if (!raw) { document.getElementById('redeemStatus').textContent = 'Paste the coordinate in the auto box.'; return; }
+      const codeM = raw.match(/\b(?:LM-[A-Z0-9]{4,}-[A-Z0-9]{4,}|[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4,})\b/i);
+      if (codeM) document.getElementById('codeInput').value = codeM[0].toUpperCase();
+      const kxy = raw.match(/K\s*[:#]?\s*(\d+)\s*(?:[,\s:]+X\s*[:#]?\s*(\d+)\s*[,\s:]+Y\s*[:#]?\s*(\d+)|:(\d+):(\d+))/i);
+      if (kxy) {
+        document.getElementById('kingdomInput').value = kxy[1];
+        document.getElementById('xInput').value = kxy[2] || kxy[4] || '';
+        document.getElementById('yInput').value = kxy[3] || kxy[5] || '';
+      }
+      if (IS_CHEAP) {
+        const rest = raw.replace(codeM ? codeM[0] : '', '').replace(kxy ? kxy[0] : '', '').trim();
+        const gm = rest.match(/^\[([^\]]+)\]\s*(.*)$/);
+        if (gm) { document.getElementById('guildInput').value = gm[1].trim(); if (gm[2].trim()) document.getElementById('playerInput').value = gm[2].trim(); }
+        else if (rest) document.getElementById('playerInput').value = rest;
+      }
+      document.getElementById('redeemStatus').textContent = 'Auto-filled fields from paste box.';
+    });
+
+    document.getElementById('redeemForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const code = document.getElementById('codeInput').value.trim();
+      const k = parseInt(document.getElementById('kingdomInput').value, 10);
+      const x = parseInt(document.getElementById('xInput').value, 10);
+      const y = parseInt(document.getElementById('yInput').value, 10);
+      const player = IS_CHEAP ? document.getElementById('playerInput').value.trim() : '';
+      const guild = IS_CHEAP ? document.getElementById('guildInput').value.trim() : '';
+
+      let castleInfo = '';
+      if (!IS_CHEAP) {
+        const btn = document.getElementById('redeemSubmitBtn');
+        btn.disabled = true; btn.textContent = 'Verifying Castle...';
+        document.getElementById('redeemStatus').textContent = 'Checking castle coordinate...';
+        const r = await apiCall('/api/lookup-coordinate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kingdom: k, x, y }) });
+        btn.disabled = false; btn.textContent = 'Redeem Voucher';
+        if (r.offline) { document.getElementById('redeemStatus').textContent = 'Supplier website is offline.'; return; }
+        if (!r.ok) { showStatus('redeemStatus', false, 'Coordinate Check Failed', { Error: r.data.error || r.data.message || 'Invalid coordinate.' }); return; }
+        const d = r.data;
+        const cn = d.playerName || d.player_name || d.name || d.castle || 'Verified Castle';
+        const cg = d.guildTag || d.guild_tag || d.guild || '';
+        castleInfo = cg ? `[${cg}] ${cn}` : cn;
+      }
+
+      pendingPayload = { code, k, x, y, player, guild };
+      document.getElementById('confirmDetails').innerHTML = [
+        `<div><span class="text-slate-400">Code:</span> <span class="font-mono font-bold text-white">${esc(code)}</span></div>`,
+        IS_CHEAP ? `<div><span class="text-slate-400">Player:</span> <span class="font-bold text-white">${esc(guild ? `[${guild}] ${player}` : player)}</span></div>` : (castleInfo ? `<div><span class="text-slate-400">Verified Castle:</span> <span class="font-bold text-emerald-400">${esc(castleInfo)}</span></div>` : ''),
+        `<div><span class="text-slate-400">Coordinates:</span> <span class="font-mono font-bold text-dora-300">K:${k} X:${x} Y:${y}</span></div>`
+      ].filter(Boolean).join('');
+      const m = document.getElementById('confirmModal'); m.classList.remove('hidden'); m.classList.add('flex');
+    });
+
+    document.getElementById('cancelConfirmBtn').addEventListener('click', () => {
+      const m = document.getElementById('confirmModal'); m.classList.add('hidden'); m.classList.remove('flex'); pendingPayload = null;
+    });
+
+    document.getElementById('finalConfirmBtn').addEventListener('click', async () => {
+      if (!pendingPayload) return;
+      const p = pendingPayload;
+      const btn = document.getElementById('finalConfirmBtn');
+      btn.disabled = true; btn.textContent = 'Redeeming...';
+      const body = IS_CHEAP
+        ? { voucher_code: p.code, player_name: p.player, guild_tag: p.guild, kingdom: p.k, x: p.x, y: p.y }
+        : { code: p.code, kingdom: p.k, x: p.x, y: p.y };
+      const r = await apiCall('/api/redeem', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      btn.disabled = false; btn.textContent = 'Confirm & Redeem';
+      const m = document.getElementById('confirmModal'); m.classList.add('hidden'); m.classList.remove('flex');
+      pendingPayload = null;
+      if (r.offline) { document.getElementById('redeemStatus').textContent = 'Supplier website is offline.'; return; }
+      if (r.ok && r.data.success !== false) {
+        const oid = r.data.order_code || r.data.orderId || r.data.id || (r.data.order && r.data.order.id) || 'Created';
+        showStatus('redeemStatus', true, 'Voucher Redeemed Successfully!', { 'Order ID / Code': oid, Coordinates: `K:${p.k} X:${p.x} Y:${p.y}`, Status: r.data.status || 'Queued' });
+      } else {
+        showStatus('redeemStatus', false, 'Redemption Failed', { Error: r.data.error || r.data.message || 'Invalid voucher or coordinates.' });
+      }
+    });
+
+    document.getElementById('orderForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const id = document.getElementById('orderInput').value.trim(); if (!id) return;
+      document.getElementById('orderStatus').textContent = 'Checking order...';
+      const r = await apiCall(`/api/orders/${encodeURIComponent(id)}`);
+      if (r.offline) { document.getElementById('orderStatus').textContent = 'Supplier website is offline.'; return; }
+      if (r.ok) showStatus('orderStatus', true, 'Order Status', r.data);
+      else showStatus('orderStatus', false, 'Order Not Found', { Error: r.data.error || r.data.message || 'Not found.' });
+    });
+
+    document.getElementById('voucherForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const code = document.getElementById('voucherInput').value.trim(); if (!code) return;
+      document.getElementById('voucherStatus').textContent = 'Checking voucher...';
+      const r = await apiCall(`/api/vouchers/${encodeURIComponent(code)}`);
+      if (r.offline) { document.getElementById('voucherStatus').textContent = 'Supplier website is offline.'; return; }
+      if (r.ok) showStatus('voucherStatus', true, 'Voucher Status', r.data);
+      else showStatus('voucherStatus', false, 'Voucher Not Found', { Error: r.data.error || r.data.message || 'Not found.' });
+    });
+
+    document.getElementById('closeOfflineBtn').addEventListener('click', () => {
+      const m = document.getElementById('offlineModal'); m.classList.add('hidden'); m.classList.remove('flex');
+    });
+  </script>
+</body>
+</html>

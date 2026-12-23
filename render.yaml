@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: doremon-lm-cheap-redeem
+    runtime: node
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: CHEAP_RSS_API_KEY
+        sync: false
