@@ -163,7 +163,7 @@
           <input id="orderInput" type="text" required placeholder="Enter Order ID"
             class="w-full px-3.5 py-2.5 rounded-lg border border-white/15 bg-navy-950 text-sm font-mono text-white focus:outline-none focus:border-dora-400" />
         </div>
-        <button type="submit" class="w-full py-3 rounded-xl font-extrabold text-sm transition bg-dora-500 hover:bg-dora-400 text-navy-950 shadow-lg shadow-dora-500/20">Check Order</button>
+        <button id="orderSubmitBtn" type="submit" class="w-full py-3 rounded-xl font-extrabold text-sm transition bg-dora-500 hover:bg-dora-400 text-navy-950 shadow-lg shadow-dora-500/20">Check Order</button>
         <div id="orderStatus" class="rounded-xl border border-white/10 bg-navy-950/90 px-4 py-3 text-xs text-slate-300">
           Enter an order ID to check.
         </div>
@@ -182,7 +182,7 @@
           <input id="voucherInput" type="text" required placeholder="LM-XXXX-XXXX"
             class="w-full px-3.5 py-2.5 rounded-lg border border-white/15 bg-navy-950 text-sm font-mono text-white focus:outline-none focus:border-dora-400" />
         </div>
-        <button type="submit" class="w-full py-3 rounded-xl font-extrabold text-sm transition bg-dora-500 hover:bg-dora-400 text-navy-950 shadow-lg shadow-dora-500/20">Check Voucher</button>
+        <button id="voucherSubmitBtn" type="submit" class="w-full py-3 rounded-xl font-extrabold text-sm transition bg-dora-500 hover:bg-dora-400 text-navy-950 shadow-lg shadow-dora-500/20">Check Voucher</button>
         <div id="voucherStatus" class="rounded-xl border border-white/10 bg-navy-950/90 px-4 py-3 text-xs text-slate-300">
           Enter a voucher code to check.
         </div>
@@ -239,23 +239,29 @@
   </div>
 
   <script>
-    const IS_CHEAP = true;
     const ACTIVE_TAB_CLS = 'bg-dora-500 text-navy-950 shadow-lg shadow-dora-500/25';
     let pendingPayload = null;
 
-    function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+    function esc(s) {
+      return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
 
-    function showStatus(id, ok, title, obj) {
-      const el = document.getElementById(id);
-      el.className = `rounded-xl border px-4 py-3 text-xs space-y-1 ${ok ? 'border-emerald-500/50 bg-emerald-500/10 text-emerald-200' : 'border-red-500/50 bg-red-500/10 text-red-200'}`;
-      const rows = Object.entries(obj || {}).filter(([,v]) => v !== null && v !== undefined && v !== '').map(([k,v]) =>
-        `<div><span class="font-bold opacity-80">${esc(k)}:</span> <span class="font-mono break-all">${esc(typeof v === 'object' ? JSON.stringify(v) : v)}</span></div>`
-      ).join('');
-      el.innerHTML = `<div class="font-extrabold">${esc(title)}</div>${rows}`;
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        const active = b.getAttribute('data-tab') === tab;
+        b.className = active
+          ? `tab-btn py-2.5 px-2 rounded-lg text-xs font-extrabold transition ${ACTIVE_TAB_CLS}`
+          : 'tab-btn py-2.5 px-2 rounded-lg text-xs font-bold text-slate-300 hover:bg-navy-850 transition';
+      });
+      document.getElementById('tabRedeem').classList.toggle('hidden', tab !== 'redeem');
+      document.getElementById('tabOrder').classList.toggle('hidden', tab !== 'order');
+      document.getElementById('tabVoucher').classList.toggle('hidden', tab !== 'voucher');
     }
 
     function showOffline() {
-      const m = document.getElementById('offlineModal'); m.classList.remove('hidden'); m.classList.add('flex');
+      const m = document.getElementById('offlineModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
     }
 
     async function apiCall(url, opts = {}) {
@@ -263,32 +269,248 @@
       const t = setTimeout(() => ctrl.abort(), 55000);
       try {
         const res = await fetch(url, { ...opts, signal: ctrl.signal });
-        let data = null; try { data = await res.json(); } catch { data = null; }
+        let data = null;
+        try { data = await res.json(); } catch { data = null; }
         if (res.status === 502 || res.status === 503 || res.status === 504 || (data && data.supplierOffline)) {
-          showOffline(); return { offline: true, ok: false, data };
+          showOffline();
+          return { offline: true, ok: false, data };
         }
         return { offline: false, ok: res.ok, data: data || {} };
       } catch {
-        showOffline(); return { offline: true, ok: false, data: null };
-      } finally { clearTimeout(t); }
+        showOffline();
+        return { offline: true, ok: false, data: null };
+      } finally {
+        clearTimeout(t);
+      }
+    }
+
+    function formatLocalTime(val) {
+      if (!val) return '';
+      const d = new Date(val);
+      if (Number.isNaN(d.getTime())) return String(val);
+      try {
+        return new Intl.DateTimeFormat(undefined, {
+          day: '2-digit',
+          month: 'short',
+          year: 'numeric',
+          hour: 'numeric',
+          minute: '2-digit',
+          hour12: true,
+          timeZoneName: 'short'
+        }).format(d);
+      } catch {
+        return d.toLocaleString();
+      }
+    }
+
+    function getOrderStatusMeta(raw) {
+      const s = String(raw || '').trim().toLowerCase();
+      if (s === 'completed' || s === 'done' || s === 'success') {
+        return { label: 'Completed — Delivered', pill: 'border-emerald-400/50 bg-emerald-500/15 text-emerald-300', card: 'border-emerald-500/45 bg-emerald-500/10', isPending: false, isIssue: false };
+      }
+      if (s === 'processing' || s === 'delivering' || s === 'in_progress') {
+        return { label: 'Processing — Delivering', pill: 'border-sky-400/50 bg-sky-500/15 text-sky-300', card: 'border-sky-500/45 bg-sky-500/10', isPending: true, isIssue: false };
+      }
+      if (s === 'problem' || s === 'failed' || s === 'error' || s === 'cancelled') {
+        return { label: 'Delivery Issue', pill: 'border-red-400/50 bg-red-500/15 text-red-300', card: 'border-red-500/45 bg-red-500/10', isPending: false, isIssue: true };
+      }
+      return { label: 'Pending — In Queue', pill: 'border-amber-400/50 bg-amber-500/15 text-amber-300', card: 'border-amber-500/40 bg-amber-500/10', isPending: true, isIssue: false };
+    }
+
+    async function copyToClipboard(text, btn) {
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+        } else {
+          throw new Error('fallback');
+        }
+      } catch {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      }
+      if (btn) {
+        const prev = btn.textContent;
+        btn.textContent = 'Copied!';
+        setTimeout(() => { btn.textContent = prev; }, 1600);
+      }
+    }
+
+    function detailRow(label, valueHtml) {
+      return `<div class="flex items-center justify-between gap-3 py-1.5 border-t border-white/10 first:border-t-0 first:pt-0">
+        <span class="text-slate-400 font-medium shrink-0">${esc(label)}</span>
+        <span class="text-slate-100 font-bold text-right break-all">${valueHtml}</span>
+      </div>`;
+    }
+
+    function renderErrorCard(elId, title, message) {
+      const el = document.getElementById(elId);
+      el.className = 'rounded-xl border border-red-500/50 bg-red-500/10 px-4 py-3.5 text-xs space-y-1.5 text-red-200';
+      el.innerHTML = `<div class="font-extrabold text-sm text-red-300">${esc(title)}</div><div class="text-red-200/90 leading-relaxed">${esc(message)}</div>`;
+    }
+
+    function bindActionButtons(container) {
+      container.querySelectorAll('[data-copy-code]').forEach(btn => {
+        btn.addEventListener('click', () => copyToClipboard(btn.getAttribute('data-copy-code'), btn));
+      });
+      container.querySelectorAll('[data-track-order]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const code = btn.getAttribute('data-track-order');
+          switchTab('order');
+          document.getElementById('orderInput').value = code;
+          checkOrderById(code);
+        });
+      });
+    }
+
+    function renderRedeemSuccess(orderCode, p, rawStatus) {
+      const el = document.getElementById('redeemStatus');
+      const meta = getOrderStatusMeta(rawStatus || 'pending');
+      const hasRealCode = orderCode && orderCode !== 'Created';
+      el.className = 'rounded-xl border border-emerald-500/50 bg-emerald-500/10 p-4 text-xs space-y-3';
+      el.innerHTML = `
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <div class="font-extrabold text-sm text-emerald-300">Voucher Redeemed Successfully!</div>
+          <span class="px-2.5 py-0.5 rounded-full border text-[10px] font-extrabold uppercase tracking-wide ${meta.pill}">${esc(meta.label)}</span>
+        </div>
+        <div class="rounded-lg border border-white/10 bg-navy-950/75 px-3.5 py-2.5">
+          ${detailRow('Order ID', `<span class="font-mono text-dora-300">${esc(orderCode)}</span>`)}
+          ${detailRow('Player Name', esc(p.player))}
+          ${detailRow('Guild Tag', `<span class="font-mono">${esc(p.guild)}</span>`)}
+          ${detailRow('Coordinates', `<span class="font-mono text-dora-300">K:${esc(p.k)} X:${esc(p.x)} Y:${esc(p.y)}</span>`)}
+        </div>
+        ${hasRealCode ? `<div class="flex flex-wrap gap-2">
+          <button type="button" data-copy-code="${esc(orderCode)}" class="flex-1 py-2 px-3 rounded-lg border border-dora-400/45 bg-navy-950 hover:bg-navy-800 text-xs font-extrabold text-dora-300 transition">Copy Order Code</button>
+          <button type="button" data-track-order="${esc(orderCode)}" class="flex-1 py-2 px-3 rounded-lg bg-dora-500 hover:bg-dora-400 text-xs font-extrabold text-navy-950 transition">Check Order Status</button>
+        </div>` : ''}
+        <div class="rounded-lg border border-amber-400/35 bg-amber-500/10 px-3 py-2 text-[11px] text-amber-200 leading-relaxed">
+          Your order is in the delivery queue. Please contact the seller if resource delivery does not start within 30 minutes.
+        </div>
+      `;
+      bindActionButtons(el);
+    }
+
+    function renderOrderCard(d) {
+      const el = document.getElementById('orderStatus');
+      const orderCode = d.order_code || d.orderId || d.id || '';
+      const meta = getOrderStatusMeta(d.status);
+      const coords = (d.kingdom !== undefined && d.x !== undefined && d.y !== undefined)
+        ? `K:${d.kingdom} X:${d.x} Y:${d.y}` : '';
+      const rows = [
+        orderCode ? detailRow('Order ID', `<span class="font-mono text-dora-300">${esc(orderCode)}</span>`) : '',
+        d.player_name ? detailRow('Player Name', esc(d.player_name)) : '',
+        coords ? detailRow('Coordinates', `<span class="font-mono text-dora-300">${esc(coords)}</span>`) : '',
+        d.package ? detailRow('Package', `<span class="font-mono">${esc(d.package)}</span>`) : '',
+        d.created_at ? detailRow('Order Placed', esc(formatLocalTime(d.created_at))) : '',
+        d.completed_at ? detailRow('Completed At', esc(formatLocalTime(d.completed_at))) : ''
+      ].filter(Boolean).join('');
+
+      const noticeHtml = meta.isPending
+        ? `<div class="rounded-lg border border-amber-400/35 bg-amber-500/10 px-3 py-2 text-[11px] text-amber-200 leading-relaxed">
+            Your order is in the delivery queue. Please contact the seller if resource delivery does not start within 30 minutes.
+          </div>`
+        : meta.isIssue
+          ? `<div class="rounded-lg border border-red-400/35 bg-red-500/10 px-3 py-2 text-[11px] text-red-200 leading-relaxed">
+              There was an issue delivering this order. Please contact the seller with your Order ID for assistance.
+            </div>`
+          : '';
+
+      el.className = `rounded-xl border p-4 text-xs space-y-3 ${meta.card}`;
+      el.innerHTML = `
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <div class="font-extrabold text-sm text-white">Order Status</div>
+          <span class="px-2.5 py-0.5 rounded-full border text-[10px] font-extrabold uppercase tracking-wide ${meta.pill}">${esc(meta.label)}</span>
+        </div>
+        <div class="rounded-lg border border-white/10 bg-navy-950/75 px-3.5 py-2.5">${rows}</div>
+        ${orderCode ? `<button type="button" data-copy-code="${esc(orderCode)}" class="w-full py-2 px-3 rounded-lg border border-dora-400/45 bg-navy-950 hover:bg-navy-800 text-xs font-extrabold text-dora-300 transition">Copy Order Code</button>` : ''}
+        ${noticeHtml}
+      `;
+      bindActionButtons(el);
+    }
+
+    function renderVoucherCard(d) {
+      const el = document.getElementById('voucherStatus');
+      const code = d.code || d.voucher_code || '';
+      const isUsed = d.used === true || String(d.status || '').toLowerCase() === 'used' || String(d.status || '').toLowerCase() === 'redeemed';
+      const availLabel = isUsed ? 'Voucher Already Used' : 'Voucher Available to Use';
+      const pillCls = isUsed
+        ? 'border-amber-400/50 bg-amber-500/15 text-amber-300'
+        : 'border-emerald-400/50 bg-emerald-500/15 text-emerald-300';
+      const cardCls = isUsed
+        ? 'border-amber-500/40 bg-amber-500/10'
+        : 'border-emerald-500/45 bg-emerald-500/10';
+      const orderCode = d.order_code || '';
+      const orderMeta = d.order_status ? getOrderStatusMeta(d.order_status) : null;
+
+      const rows = [
+        code ? detailRow('Voucher Code', `<span class="font-mono text-white">${esc(code)}</span>`) : '',
+        detailRow('Status', `<span class="${isUsed ? 'text-amber-300' : 'text-emerald-300'}">${esc(availLabel)}</span>`),
+        d.package ? detailRow('Package', `<span class="font-mono">${esc(d.package)}</span>`) : '',
+        orderCode ? detailRow('Order ID', `<span class="font-mono text-dora-300">${esc(orderCode)}</span>`) : '',
+        orderMeta ? detailRow('Order Status', `<span class="px-2 py-0.5 rounded-full border text-[10px] font-extrabold ${orderMeta.pill}">${esc(orderMeta.label)}</span>`) : ''
+      ].filter(Boolean).join('');
+
+      const actionsHtml = orderCode
+        ? `<div class="flex flex-wrap gap-2">
+            <button type="button" data-copy-code="${esc(orderCode)}" class="flex-1 py-2 px-3 rounded-lg border border-dora-400/45 bg-navy-950 hover:bg-navy-800 text-xs font-extrabold text-dora-300 transition">Copy Order Code</button>
+            <button type="button" data-track-order="${esc(orderCode)}" class="flex-1 py-2 px-3 rounded-lg bg-dora-500 hover:bg-dora-400 text-xs font-extrabold text-navy-950 transition">Check Order Status</button>
+          </div>`
+        : '';
+
+      el.className = `rounded-xl border p-4 text-xs space-y-3 ${cardCls}`;
+      el.innerHTML = `
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <div class="font-extrabold text-sm text-white">Voucher Status</div>
+          <span class="px-2.5 py-0.5 rounded-full border text-[10px] font-extrabold uppercase tracking-wide ${pillCls}">${esc(availLabel)}</span>
+        </div>
+        <div class="rounded-lg border border-white/10 bg-navy-950/75 px-3.5 py-2.5">${rows}</div>
+        ${actionsHtml}
+      `;
+      bindActionButtons(el);
+    }
+
+    async function checkOrderById(id) {
+      const cleanId = String(id || '').trim();
+      if (!cleanId) return;
+      const btn = document.getElementById('orderSubmitBtn');
+      const statusEl = document.getElementById('orderStatus');
+      btn.disabled = true;
+      btn.textContent = 'Checking...';
+      statusEl.className = 'rounded-xl border border-white/10 bg-navy-950/90 px-4 py-3 text-xs text-slate-300';
+      statusEl.textContent = 'Checking order status...';
+      try {
+        const r = await apiCall(`/api/orders/${encodeURIComponent(cleanId)}`);
+        if (r.offline) {
+          statusEl.textContent = 'Supplier website is offline.';
+          return;
+        }
+        if (r.ok && r.data && r.data.ok !== false && r.data.success !== false) {
+          renderOrderCard(r.data);
+        } else {
+          renderErrorCard('orderStatus', 'Order Not Found', (r.data && (r.data.error || r.data.message)) || 'No order was found with that Order ID. Please double-check and try again.');
+        }
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Check Order';
+      }
     }
 
     document.querySelectorAll('.tab-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const tab = btn.getAttribute('data-tab');
-        document.querySelectorAll('.tab-btn').forEach(b => {
-          const active = b.getAttribute('data-tab') === tab;
-          b.className = active ? `tab-btn py-2.5 px-2 rounded-lg text-xs font-extrabold transition ${ACTIVE_TAB_CLS}` : 'tab-btn py-2.5 px-2 rounded-lg text-xs font-bold text-slate-300 hover:bg-navy-850 transition';
-        });
-        document.getElementById('tabRedeem').classList.toggle('hidden', tab !== 'redeem');
-        document.getElementById('tabOrder').classList.toggle('hidden', tab !== 'order');
-        document.getElementById('tabVoucher').classList.toggle('hidden', tab !== 'voucher');
-      });
+      btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab')));
     });
 
     document.getElementById('autoBtn').addEventListener('click', () => {
       const raw = document.getElementById('autoBox').value.trim();
-      if (!raw) { document.getElementById('redeemStatus').textContent = 'Paste the coordinate in the auto box.'; return; }
+      if (!raw) {
+        document.getElementById('redeemStatus').className = 'rounded-xl border border-white/10 bg-navy-950/90 px-4 py-3 text-xs text-slate-300';
+        document.getElementById('redeemStatus').textContent = 'Paste the coordinate in the auto box.';
+        return;
+      }
       const codeM = raw.match(/\b(?:LM-[A-Z0-9]{4,}-[A-Z0-9]{4,}|[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4,})\b/i);
       if (codeM) document.getElementById('codeInput').value = codeM[0].toUpperCase();
       const kxy = raw.match(/K\s*[:#]?\s*(\d+)\s*(?:[,\s:]+X\s*[:#]?\s*(\d+)\s*[,\s:]+Y\s*[:#]?\s*(\d+)|:(\d+):(\d+))/i);
@@ -297,34 +519,35 @@
         document.getElementById('xInput').value = kxy[2] || kxy[4] || '';
         document.getElementById('yInput').value = kxy[3] || kxy[5] || '';
       }
-      if (IS_CHEAP) {
-        const rest = raw.replace(codeM ? codeM[0] : '', '').replace(kxy ? kxy[0] : '', '').trim();
-        const gm = rest.match(/^\[([^\]]+)\]\s*(.*)$/);
-        if (gm) { document.getElementById('guildInput').value = gm[1].trim(); if (gm[2].trim()) document.getElementById('playerInput').value = gm[2].trim(); }
-        else if (rest) document.getElementById('playerInput').value = rest;
+      const rest = raw.replace(codeM ? codeM[0] : '', '').replace(kxy ? kxy[0] : '', '').trim();
+      const gm = rest.match(/^\[([^\]]+)\]\s*(.*)$/);
+      if (gm) {
+        document.getElementById('guildInput').value = gm[1].trim();
+        if (gm[2].trim()) document.getElementById('playerInput').value = gm[2].trim();
+      } else if (rest) {
+        document.getElementById('playerInput').value = rest;
       }
+      document.getElementById('redeemStatus').className = 'rounded-xl border border-white/10 bg-navy-950/90 px-4 py-3 text-xs text-slate-300';
       document.getElementById('redeemStatus').textContent = 'Auto-filled fields from paste box.';
     });
 
-    document.getElementById('redeemForm').addEventListener('submit', async e => {
+    document.getElementById('redeemForm').addEventListener('submit', e => {
       e.preventDefault();
       const code = document.getElementById('codeInput').value.trim();
       const k = parseInt(document.getElementById('kingdomInput').value, 10);
       const x = parseInt(document.getElementById('xInput').value, 10);
       const y = parseInt(document.getElementById('yInput').value, 10);
-      let player = IS_CHEAP ? document.getElementById('playerInput').value.trim() : '';
-      let guild = IS_CHEAP ? document.getElementById('guildInput').value.trim().replace(/^\[|\]$/g, '') : '';
+      let player = document.getElementById('playerInput').value.trim();
+      let guild = document.getElementById('guildInput').value.trim().replace(/^\[|\]$/g, '');
 
-      if (IS_CHEAP) {
-        const inlineGuild = player.match(/^\[([^\]]+)\]\s*(.*)$/);
-        if (inlineGuild) {
-          if (!guild) guild = inlineGuild[1].trim();
-          player = inlineGuild[2].trim();
-        }
-        if (!guild) {
-          showStatus('redeemStatus', false, 'Guild Tag Required', { Error: 'Please enter your Guild Tag (e.g. RaU).' });
-          return;
-        }
+      const inlineGuild = player.match(/^\[([^\]]+)\]\s*(.*)$/);
+      if (inlineGuild) {
+        if (!guild) guild = inlineGuild[1].trim();
+        player = inlineGuild[2].trim();
+      }
+      if (!guild) {
+        renderErrorCard('redeemStatus', 'Guild Tag Required', 'Please enter your Guild Tag (e.g. RaU).');
+        return;
       }
 
       pendingPayload = { code, k, x, y, player, guild };
@@ -334,54 +557,85 @@
         `<div><span class="text-slate-400">Guild Tag:</span> <span class="font-mono font-bold text-emerald-300">${esc(guild)}</span></div>`,
         `<div><span class="text-slate-400">Coordinates:</span> <span class="font-mono font-bold text-dora-300">K:${k} X:${x} Y:${y}</span></div>`
       ].join('');
-      const m = document.getElementById('confirmModal'); m.classList.remove('hidden'); m.classList.add('flex');
+      const m = document.getElementById('confirmModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
     });
 
     document.getElementById('cancelConfirmBtn').addEventListener('click', () => {
-      const m = document.getElementById('confirmModal'); m.classList.add('hidden'); m.classList.remove('flex'); pendingPayload = null;
+      const m = document.getElementById('confirmModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+      pendingPayload = null;
     });
 
     document.getElementById('finalConfirmBtn').addEventListener('click', async () => {
       if (!pendingPayload) return;
       const p = pendingPayload;
       const btn = document.getElementById('finalConfirmBtn');
-      btn.disabled = true; btn.textContent = 'Redeeming...';
+      btn.disabled = true;
+      btn.textContent = 'Redeeming...';
       const body = { voucher_code: p.code, player_name: p.player, guild_tag: p.guild, kingdom: p.k, x: p.x, y: p.y };
-      const r = await apiCall('/api/redeem', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-      btn.disabled = false; btn.textContent = 'Confirm & Redeem';
-      const m = document.getElementById('confirmModal'); m.classList.add('hidden'); m.classList.remove('flex');
+      const r = await apiCall('/api/redeem', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+      btn.disabled = false;
+      btn.textContent = 'Confirm & Redeem';
+      const m = document.getElementById('confirmModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
       pendingPayload = null;
-      if (r.offline) { document.getElementById('redeemStatus').textContent = 'Supplier website is offline.'; return; }
-      if (r.ok && r.data.success !== false) {
+      if (r.offline) {
+        document.getElementById('redeemStatus').className = 'rounded-xl border border-white/10 bg-navy-950/90 px-4 py-3 text-xs text-slate-300';
+        document.getElementById('redeemStatus').textContent = 'Supplier website is offline.';
+        return;
+      }
+      if (r.ok && r.data && r.data.success !== false && r.data.ok !== false) {
         const oid = r.data.order_code || r.data.orderId || r.data.id || (r.data.order && r.data.order.id) || 'Created';
-        showStatus('redeemStatus', true, 'Voucher Redeemed Successfully!', { 'Order ID / Code': oid, Coordinates: `K:${p.k} X:${p.x} Y:${p.y}`, Status: r.data.status || 'Queued' });
+        renderRedeemSuccess(oid, p, r.data.status || 'pending');
       } else {
-        showStatus('redeemStatus', false, 'Redemption Failed', { Error: r.data.error || r.data.message || 'Invalid voucher or coordinates.' });
+        renderErrorCard('redeemStatus', 'Redemption Failed', (r.data && (r.data.error || r.data.message)) || 'Invalid voucher or coordinates. Please double-check and try again.');
       }
     });
 
-    document.getElementById('orderForm').addEventListener('submit', async e => {
+    document.getElementById('orderForm').addEventListener('submit', e => {
       e.preventDefault();
-      const id = document.getElementById('orderInput').value.trim(); if (!id) return;
-      document.getElementById('orderStatus').textContent = 'Checking order...';
-      const r = await apiCall(`/api/orders/${encodeURIComponent(id)}`);
-      if (r.offline) { document.getElementById('orderStatus').textContent = 'Supplier website is offline.'; return; }
-      if (r.ok) showStatus('orderStatus', true, 'Order Status', r.data);
-      else showStatus('orderStatus', false, 'Order Not Found', { Error: r.data.error || r.data.message || 'Not found.' });
+      checkOrderById(document.getElementById('orderInput').value);
     });
 
     document.getElementById('voucherForm').addEventListener('submit', async e => {
       e.preventDefault();
-      const code = document.getElementById('voucherInput').value.trim(); if (!code) return;
-      document.getElementById('voucherStatus').textContent = 'Checking voucher...';
-      const r = await apiCall(`/api/vouchers/${encodeURIComponent(code)}`);
-      if (r.offline) { document.getElementById('voucherStatus').textContent = 'Supplier website is offline.'; return; }
-      if (r.ok) showStatus('voucherStatus', true, 'Voucher Status', r.data);
-      else showStatus('voucherStatus', false, 'Voucher Not Found', { Error: r.data.error || r.data.message || 'Not found.' });
+      const code = document.getElementById('voucherInput').value.trim();
+      if (!code) return;
+      const btn = document.getElementById('voucherSubmitBtn');
+      const statusEl = document.getElementById('voucherStatus');
+      btn.disabled = true;
+      btn.textContent = 'Checking...';
+      statusEl.className = 'rounded-xl border border-white/10 bg-navy-950/90 px-4 py-3 text-xs text-slate-300';
+      statusEl.textContent = 'Checking voucher status...';
+      try {
+        const r = await apiCall(`/api/vouchers/${encodeURIComponent(code)}`);
+        if (r.offline) {
+          statusEl.textContent = 'Supplier website is offline.';
+          return;
+        }
+        if (r.ok && r.data && r.data.ok !== false && r.data.success !== false) {
+          renderVoucherCard(r.data);
+        } else {
+          renderErrorCard('voucherStatus', 'Invalid or Unavailable Voucher', 'This voucher code is invalid or unavailable. Please double-check the code and try again.');
+        }
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Check Voucher';
+      }
     });
 
     document.getElementById('closeOfflineBtn').addEventListener('click', () => {
-      const m = document.getElementById('offlineModal'); m.classList.add('hidden'); m.classList.remove('flex');
+      const m = document.getElementById('offlineModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
     });
   </script>
 </body>
