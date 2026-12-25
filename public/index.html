@@ -104,19 +104,20 @@
             <input id="codeInput" type="text" required placeholder="LM-XXXX-XXXX"
               class="w-full px-3.5 py-2.5 rounded-lg border border-white/15 bg-navy-950 text-sm font-mono text-white focus:outline-none focus:border-dora-400" />
           </div>
-          
-            <div class="grid sm:grid-cols-2 gap-3">
-              <div>
-                <label for="playerInput" class="block text-[11px] font-bold uppercase tracking-wider text-dora-300 mb-1">PLAYER NAME</label>
-                <input id="playerInput" type="text" required placeholder="Exact in-game name"
-                  class="w-full px-3.5 py-2.5 rounded-lg border border-white/15 bg-navy-950 text-sm text-white focus:outline-none focus:border-dora-400" />
-              </div>
-              <div>
-                <label for="guildInput" class="block text-[11px] font-bold uppercase tracking-wider text-dora-300 mb-1">GUILD TAG (OPTIONAL)</label>
-                <input id="guildInput" type="text" placeholder="e.g. RaU"
-                  class="w-full px-3.5 py-2.5 rounded-lg border border-white/15 bg-navy-950 text-sm text-white focus:outline-none focus:border-dora-400" />
-              </div>
+
+          <div class="grid sm:grid-cols-2 gap-3">
+            <div>
+              <label for="playerInput" class="block text-[11px] font-bold uppercase tracking-wider text-dora-300 mb-1">PLAYER NAME</label>
+              <input id="playerInput" type="text" required placeholder="Exact in-game name"
+                class="w-full px-3.5 py-2.5 rounded-lg border border-white/15 bg-navy-950 text-sm text-white focus:outline-none focus:border-dora-400" />
             </div>
+            <div>
+              <label for="guildInput" class="block text-[11px] font-bold uppercase tracking-wider text-dora-300 mb-1">GUILD TAG <span class="text-rose-400">*</span></label>
+              <input id="guildInput" type="text" required placeholder="e.g. RaU"
+                class="w-full px-3.5 py-2.5 rounded-lg border border-white/15 bg-navy-950 text-sm text-white focus:outline-none focus:border-dora-400" />
+            </div>
+          </div>
+
           <div class="grid grid-cols-3 gap-2.5">
             <div>
               <label for="kingdomInput" class="block text-[11px] font-bold uppercase tracking-wider text-dora-300 mb-1">KINGDOM</label>
@@ -311,30 +312,28 @@
       const k = parseInt(document.getElementById('kingdomInput').value, 10);
       const x = parseInt(document.getElementById('xInput').value, 10);
       const y = parseInt(document.getElementById('yInput').value, 10);
-      const player = IS_CHEAP ? document.getElementById('playerInput').value.trim() : '';
-      const guild = IS_CHEAP ? document.getElementById('guildInput').value.trim() : '';
+      let player = IS_CHEAP ? document.getElementById('playerInput').value.trim() : '';
+      let guild = IS_CHEAP ? document.getElementById('guildInput').value.trim().replace(/^\[|\]$/g, '') : '';
 
-      let castleInfo = '';
-      if (!IS_CHEAP) {
-        const btn = document.getElementById('redeemSubmitBtn');
-        btn.disabled = true; btn.textContent = 'Verifying Castle...';
-        document.getElementById('redeemStatus').textContent = 'Checking castle coordinate...';
-        const r = await apiCall('/api/lookup-coordinate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kingdom: k, x, y }) });
-        btn.disabled = false; btn.textContent = 'Redeem Voucher';
-        if (r.offline) { document.getElementById('redeemStatus').textContent = 'Supplier website is offline.'; return; }
-        if (!r.ok) { showStatus('redeemStatus', false, 'Coordinate Check Failed', { Error: r.data.error || r.data.message || 'Invalid coordinate.' }); return; }
-        const d = r.data;
-        const cn = d.playerName || d.player_name || d.name || d.castle || 'Verified Castle';
-        const cg = d.guildTag || d.guild_tag || d.guild || '';
-        castleInfo = cg ? `[${cg}] ${cn}` : cn;
+      if (IS_CHEAP) {
+        const inlineGuild = player.match(/^\[([^\]]+)\]\s*(.*)$/);
+        if (inlineGuild) {
+          if (!guild) guild = inlineGuild[1].trim();
+          player = inlineGuild[2].trim();
+        }
+        if (!guild) {
+          showStatus('redeemStatus', false, 'Guild Tag Required', { Error: 'Please enter your Guild Tag (e.g. RaU).' });
+          return;
+        }
       }
 
       pendingPayload = { code, k, x, y, player, guild };
       document.getElementById('confirmDetails').innerHTML = [
         `<div><span class="text-slate-400">Code:</span> <span class="font-mono font-bold text-white">${esc(code)}</span></div>`,
-        IS_CHEAP ? `<div><span class="text-slate-400">Player:</span> <span class="font-bold text-white">${esc(guild ? `[${guild}] ${player}` : player)}</span></div>` : (castleInfo ? `<div><span class="text-slate-400">Verified Castle:</span> <span class="font-bold text-emerald-400">${esc(castleInfo)}</span></div>` : ''),
+        `<div><span class="text-slate-400">Player Name:</span> <span class="font-bold text-white">${esc(player)}</span></div>`,
+        `<div><span class="text-slate-400">Guild Tag:</span> <span class="font-mono font-bold text-emerald-300">${esc(guild)}</span></div>`,
         `<div><span class="text-slate-400">Coordinates:</span> <span class="font-mono font-bold text-dora-300">K:${k} X:${x} Y:${y}</span></div>`
-      ].filter(Boolean).join('');
+      ].join('');
       const m = document.getElementById('confirmModal'); m.classList.remove('hidden'); m.classList.add('flex');
     });
 
@@ -347,9 +346,7 @@
       const p = pendingPayload;
       const btn = document.getElementById('finalConfirmBtn');
       btn.disabled = true; btn.textContent = 'Redeeming...';
-      const body = IS_CHEAP
-        ? { voucher_code: p.code, player_name: p.player, guild_tag: p.guild, kingdom: p.k, x: p.x, y: p.y }
-        : { code: p.code, kingdom: p.k, x: p.x, y: p.y };
+      const body = { voucher_code: p.code, player_name: p.player, guild_tag: p.guild, kingdom: p.k, x: p.x, y: p.y };
       const r = await apiCall('/api/redeem', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
       btn.disabled = false; btn.textContent = 'Confirm & Redeem';
       const m = document.getElementById('confirmModal'); m.classList.add('hidden'); m.classList.remove('flex');

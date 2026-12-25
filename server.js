@@ -85,18 +85,22 @@ app.post('/api/redeem', async (req, res) => {
   const key = getApiKey(res); if (!key) return;
   const { voucher_code, player_name, guild_tag, kingdom, x, y } = req.body || {};
   const cleanCode = String(voucher_code || '').trim();
-  const cleanPlayer = String(player_name || '').trim();
-  const cleanGuild = String(guild_tag || '').trim().replace(/^\[|\]$/g, '');
-  const k = Number.parseInt(kingdom, 10), cx = Number.parseInt(x, 10), cy = Number.parseInt(y, 10);
-  if (!cleanCode || !cleanPlayer || !Number.isFinite(k) || !Number.isFinite(cx) || !Number.isFinite(cy)) {
-    return res.status(400).json({ ok: false, error: 'Please fill Voucher Code, Player Name, Kingdom, X, and Y.' });
+  let cleanPlayer = String(player_name || '').trim();
+  let cleanGuild = String(guild_tag || '').trim().replace(/^\[|\]$/g, '');
+  const inlineGuild = cleanPlayer.match(/^\[([^\]]+)\]\s*(.*)$/);
+  if (inlineGuild) {
+    if (!cleanGuild) cleanGuild = inlineGuild[1].trim();
+    cleanPlayer = inlineGuild[2].trim();
   }
-  const finalName = cleanGuild ? `[${cleanGuild}] ${cleanPlayer}` : cleanPlayer;
+  const k = Number.parseInt(kingdom, 10), cx = Number.parseInt(x, 10), cy = Number.parseInt(y, 10);
+  if (!cleanCode || !cleanPlayer || !cleanGuild || !Number.isFinite(k) || !Number.isFinite(cx) || !Number.isFinite(cy)) {
+    return res.status(400).json({ ok: false, error: 'Please fill Voucher Code, Player Name, Guild Tag, Kingdom, X, and Y.' });
+  }
   const r = await callSupplier({
     url: `${SUPPLIER_BASE}/redeem`,
     method: 'POST',
     headers: { 'X-API-Key': key },
-    body: { voucher_code: cleanCode, player_name: finalName, kingdom: k, x: cx, y: cy }
+    body: { voucher_code: cleanCode, player_name: cleanPlayer, guild_tag: cleanGuild, kingdom: k, x: cx, y: cy }
   });
   return res.status(r.status).json(r.payload);
 });
