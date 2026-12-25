@@ -100,7 +100,20 @@ app.post('/api/redeem', async (req, res) => {
     url: `${SUPPLIER_BASE}/redeem`,
     method: 'POST',
     headers: { 'X-API-Key': key },
-    body: { voucher_code: cleanCode, player_name: cleanPlayer, guild_tag: cleanGuild, kingdom: k, x: cx, y: cy }
+    body: {
+      voucher_code: cleanCode,
+      player_name: cleanPlayer,
+      guild: cleanGuild,
+      guild_tag: cleanGuild,
+      player_guild: cleanGuild,
+      player_guild_tag: cleanGuild,
+      guild_name: cleanGuild,
+      guildTag: cleanGuild,
+      tag: cleanGuild,
+      kingdom: k,
+      x: cx,
+      y: cy
+    }
   });
   return res.status(r.status).json(r.payload);
 });
